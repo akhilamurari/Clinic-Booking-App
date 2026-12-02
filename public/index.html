@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Booking</title>
+</head>
+<body>
+  <main>
+    <h1>Book an appointment</h1>
+    <form id="form">
+      <label for="name">Name</label>
+      <input id="name" />
+      <label for="date">Date and time</label>
+      <input id="date" type="datetime-local" />
+      <button id="submit" type="submit">Book</button>
+    </form>
+    <p id="message" role="alert"></p>
+    <ul id="list"></ul>
+  </main>
+<script>
+  const form = document.getElementById('form');
+  const nameInput = document.getElementById('name');
+  const dateInput = document.getElementById('date');
+  const message = document.getElementById('message');
+  const list = document.getElementById('list');
+
+  async function load() {
+    const rows = await (await fetch('/api/bookings')).json();
+    list.innerHTML = '';
+    rows.forEach(b => {
+      const li = document.createElement('li');
+      li.textContent = b.name + ' - ' + new Date(b.date).toLocaleString() + ' ';
+      const cancel = document.createElement('button');
+      cancel.textContent = 'Cancel';
+      cancel.onclick = async () => {
+        await fetch('/api/bookings/' + b.id, { method: 'DELETE' });
+        load();
+      };
+      li.appendChild(cancel);
+      list.appendChild(li);
+    });
+  }
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nameInput.value, date: dateInput.value })
+    });
+    const data = await res.json();
+    message.textContent = res.ok ? 'Booked!' : data.errors.join(', ');
+    if (res.ok) { form.reset(); load(); }
+  };
+  load();
+</script>
+</body>
+</html>
