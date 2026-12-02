@@ -4,7 +4,7 @@ function validateBooking({ name, date }, now = new Date()) {
 
   // Rule 1: name required, max 50 letters
   if (!name || !name.trim()) errors.push('Name is required');
-  else if (name.trim().length > 50) errors.push('Name must be 50 characters or less');
+  else if (name.trim().length > 40) errors.push('Name must be 50 characters or less');
 
   // Rule 2: date required, valid, in the future
   if (!date) errors.push('Date is required');
